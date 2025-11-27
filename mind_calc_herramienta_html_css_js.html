@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindCalc — Calculadora de notas</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7c3aed;--muted:#9aa4b2;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:linear-gradient(180deg,#071029 0%, #071a2a 100%); color:#e6eef6; min-height:100vh; padding:28px}
+    .app{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    h1{margin:0;font-size:28px;letter-spacing:-0.4px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:22px;box-shadow:0 6px 20px rgba(124,58,237,0.2)}
+
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 22px rgba(2,6,23,0.6);}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:8px}
+    textarea{width:100%;min-height:180px;border-radius:8px;padding:12px;background:var(--glass);border:1px solid rgba(255,255,255,0.03);color:inherit;font-size:14px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    button{background:linear-gradient(180deg,var(--accent),#5b21b6);color:white;border:0;padding:10px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+    button.alt{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    input[type=number]{width:110px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .small{font-size:13px;color:var(--muted)}
+    .result{margin-top:12px}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left}
+    th{font-size:13px;color:var(--muted)}
+    .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .stat{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:10px;border-radius:10px;min-width:160px}
+    .status-pass{color:#7ee787;font-weight:700}
+    .status-fail{color:#ff8b8b;font-weight:700}
+    footer{margin-top:16px;color:var(--muted);font-size:13px}
+    .examples{font-size:13px;color:var(--muted);margin-top:8px}
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">MC</div>
+        <div>
+          <h1>MindCalc</h1>
+          <div class="small">Herramienta para procesar notas — pega texto o graba audio</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <label for="input">Introduce los datos (o graba audio):</label>
+        <textarea id="input" placeholder="Ejemplos:\nJuan Perez: 8, 7.5, 9\nMaría López - 6 7 5\nCarlos 9;8;10"></textarea>
+
+        <div class="controls">
+          <button id="recordBtn">🎙 Grabar / Detener transcripción</button>
+          <button id="pasteExample" class="alt">Pegar ejemplo</button>
+          <button id="process">Procesar datos</button>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <label class="small" style="margin:0 8px 0 0">Nota mínima aprobatoria</label>
+            <input type="number" id="threshold" value="6" step="0.1" min="0" max="100">
+            <button id="scaleToggle" class="alt">Escala: 0-10</button>
+          </div>
+        </div>
+
+        <div class="examples">
+          <strong>Formatos admitidos (ejemplos):</strong>
+          <div>"Nombre Apellido: 8, 7, 9" | "Nombre - 7 6 8" | "Nombre,nota1,nota2" | "Nombre Apellido 85 92 78" (si usas 0-100)</div>
+        </div>
+
+        <div class="result" id="resultArea"></div>
+      </div>
+
+      <div class="card">
+        <label>Informe y exportaciones</label>
+        <div id="report" style="min-height:160px;padding:8px;border-radius:8px;background:var(--glass);"></div>
+
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+          <button id="downloadExcel">📥 Descargar Excel</button>
+          <button id="downloadCSV" class="alt">📥 Descargar CSV</button>
+          <button id="downloadReport" class="alt">📄 Descargar Informe (TXT)</button>
+        </div>
+
+        <div class="stats" id="statsArea"></div>
+
+        <footer>
+          <div class="small">MindCalc — interfaz moderna. Se usa la API de reconocimiento de voz del navegador (si está disponible) y SheetJS para exportar Excel.</div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- SheetJS (para generar Excel) -->
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    // UI elements
+    const input = document.getElementById('input');
+    const processBtn = document.getElementById('process');
+    const resultArea = document.getElementById('resultArea');
+    const reportDiv = document.getElementById('report');
+    const statsArea = document.getElementById('statsArea');
+    const downloadExcelBtn = document.getElementById('downloadExcel');
+    const downloadCSVBtn = document.getElementById('downloadCSV');
+    const downloadReportBtn = document.getElementById('downloadReport');
+    const recordBtn = document.getElementById('recordBtn');
+    const pasteExampleBtn = document.getElementById('pasteExample');
+    const thresholdInput = document.getElementById('threshold');
+    const scaleToggle = document.getElementById('scaleToggle');
+
+    let scaleMax = 10; // default scale
+
+    pasteExampleBtn.addEventListener('click', ()=>{
+      input.value = 'Juan Pérez: 8, 7.5, 9\nMaría López - 6 7 5\nCarlos Gomez, 9;8;10\nAna Ruiz 85 92 78';
+    });
+
+    scaleToggle.addEventListener('click', ()=>{
+      if(scaleMax===10){scaleMax=100; scaleToggle.textContent='Escala: 0-100'; thresholdInput.value=60;}else{scaleMax=10; scaleToggle.textContent='Escala: 0-10'; thresholdInput.value=6}
+    });
+
+    // Speech recognition (browser)
+    let recognition, recognizing=false;
+    if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-AR';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      recognition.onresult = (e)=>{
+        let transcript = '';
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          transcript += e.results[i][0].transcript;
+        }
+        // Append transcript to textarea (user can edit)
+        input.value = input.value + '\n' + transcript.trim();
+      }
+      recognition.onend = ()=>{recognizing=false;recordBtn.textContent='🎙 Grabar / Detener transcripción'}
+    } else {
+      recordBtn.disabled = true;
+      recordBtn.textContent = '🎙 No soportado en este navegador';
+    }
+
+    recordBtn.addEventListener('click', ()=>{
+      if(!recognition) return;
+      if(!recognizing){recognition.start(); recognizing=true; recordBtn.textContent='■ Detener';}
+      else{recognition.stop(); recognizing=false; recordBtn.textContent='🎙 Grabar / Detener transcripción'}
+    });
+
+    function parseInput(text){
+      const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+      const students = [];
+      for(const raw of lines){
+        // Try to extract numbers first
+        const nums = raw.match(/\d+(?:[\.,]\d+)?/g); // numbers allow comma decimal
+        // replace commas in decimals
+        const numbers = nums ? nums.map(n=>parseFloat(n.replace(',','.'))).filter(n=>!isNaN(n)) : [];
+
+        // Extract name: take the part before the first number or before separators
+        let namePart = raw;
+        // split by ':' or '-' or ';' or ',' but careful with numbers
+        const sepIdx = raw.search(/[:\-;,]|\d/);
+        if(sepIdx>0) namePart = raw.slice(0, sepIdx).trim();
+
+        // If namePart is empty and there are words, try first two words
+        if(!namePart){
+          const words = raw.split(/\s+/);
+          namePart = words.slice(0,2).join(' ');
+        }
+
+        // If still no numbers found but there are tokens, try splitting and taking trailing tokens as numbers
+        if(numbers.length===0){
+          const tokens = raw.split(/\s+/);
+          const maybeNums = tokens.filter(t=>/^\d+(?:[\.,]\d+)?$/.test(t));
+          if(maybeNums.length>0){
+            numbers.push(...maybeNums.map(n=>parseFloat(n.replace(',','.'))));
+            // name is remaining tokens
+            const nameTokens = tokens.filter(t=>!/^\d+(?:[\.,]\d+)?$/.test(t));
+            namePart = nameTokens.join(' ');
+          }
+        }
+
+        // If line contains comma-separated like "Nombre,nota1,nota2" then first token is name
+        if(!numbers.length && raw.includes(',')){
+          const parts = raw.split(',').map(p=>p.trim()).filter(Boolean);
+          if(parts.length>1){
+            namePart = parts[0];
+            const trailingNums = parts.slice(1).map(p=>p.match(/\d+(?:[\.,]\d+)?/g)).flat().map(n=>parseFloat(n.replace(',','.')));
+            if(trailingNums.length) numbers.push(...trailingNums);
+          }
+        }
+
+        // Clean name
+        namePart = namePart.replace(/[:\-;,]$/,'').trim();
+        if(!namePart) continue; // skip bad lines
+
+        students.push({name: namePart, grades: numbers});
+      }
+      return students;
+    }
+
+    function compute(students){
+      // Normalize: if scaleMax is 100 but user provided 0-10 numbers, try detection? We'll assume user knows to set scale.
+      const data = students.map(s=>{
+        const validGrades = s.grades.filter(g=>!isNaN(g));
+        const avg = validGrades.length? (validGrades.reduce((a,b)=>a+b,0)/validGrades.length) : NaN;
+        return {name: s.name, grades: validGrades, average: avg};
+      });
+
+      // Sort alphabetically by name (locale)
+      data.sort((a,b)=>a.name.localeCompare(b.name, 'es'));
+
+      // Overall stats
+      const studentAverages = data.filter(d=>!isNaN(d.average)).map(d=>d.average);
+      const overallAvgOfAverages = studentAverages.length ? (studentAverages.reduce((a,b)=>a+b,0)/studentAverages.length) : NaN;
+      // Also compute overall across all grades
+      const allGrades = data.flatMap(d=>d.grades);
+      const overallAllGrades = allGrades.length ? (allGrades.reduce((a,b)=>a+b,0)/allGrades.length) : NaN;
+
+      const threshold = parseFloat(thresholdInput.value) || 0;
+      const passed = data.filter(d=>!isNaN(d.average) && d.average>=threshold);
+      const failed = data.filter(d=>!isNaN(d.average) && d.average<threshold);
+
+      return {data, overallAvgOfAverages, overallAllGrades, passed, failed, threshold};
+    }
+
+    function renderResults(res){
+      // table
+      if(!res.data.length){ resultArea.innerHTML='<div class="small">No se detectaron estudiantes. Revisa el formato.</div>'; reportDiv.textContent=''; statsArea.innerHTML=''; return; }
+
+      let html = '<table><thead><tr><th>Alumno</th><th>Notas</th><th>Promedio</th><th>Estado</th></tr></thead><tbody>';
+      res.data.forEach(s=>{
+        const gradesText = s.grades.map(g=>Number.isFinite(g)?(Number(Math.round(g*100)/100)):'').join(', ');
+        const avgText = Number.isFinite(s.average)?(Math.round(s.average*100)/100):'--';
+        const status = Number.isFinite(s.average) ? (s.average>=res.threshold?'<span class="status-pass">Aprobado</span>':'<span class="status-fail">Desaprobado</span>') : '<span class="small">Sin notas</span>';
+        html += `<tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(gradesText)}</td><td>${avgText}</td><td>${status}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      resultArea.innerHTML = html;
+
+      // report
+      const overallAvgRounded = Number.isFinite(res.overallAvgOfAverages)?Math.round(res.overallAvgOfAverages*100)/100:'--';
+      const overallAllGradesRounded = Number.isFinite(res.overallAllGrades)?Math.round(res.overallAllGrades*100)/100:'--';
+
+      let rep = `Informe MindCalc\n-----------------------\nAlumnos procesados: ${res.data.length}\nNota mínima aprobatoria: ${res.threshold} (escala 0-${scaleMax})\n\nPromedio por alumno (media de promedios): ${overallAvgRounded}\nPromedio general (todas las notas): ${overallAllGradesRounded}\n\nAlumnos aprobados (${res.passed.length}):\n`;
+      rep += res.passed.map(p=>` - ${p.name}: ${Math.round(p.average*100)/100}`).join('\n') || '  (ninguno)';
+      rep += '\n\nAlumnos desaprobados ('+res.failed.length+'):\n';
+      rep += res.failed.map(p=>` - ${p.name}: ${Math.round(p.average*100)/100}`).join('\n') || '  (ninguno)';
+
+      reportDiv.textContent = rep;
+
+      // stats cards
+      statsArea.innerHTML = '';
+      const cards = [
+        {title: 'Alumnos', value: res.data.length},
+        {title: 'Aprobados', value: res.passed.length},
+        {title: 'Desaprobados', value: res.failed.length},
+        {title: 'Promedio (medias)', value: overallAvgRounded},
+        {title: 'Promedio (todas)', value: overallAllGradesRounded}
+      ];
+      for(const c of cards){
+        const el = document.createElement('div'); el.className='stat'; el.innerHTML=`<div style="font-size:13px;color:var(--muted)">${c.title}</div><div style="font-size:18px;font-weight:700;margin-top:6px">${c.value}</div>`; statsArea.appendChild(el);
+      }
+
+      // store latest results for export
+      window.__mindcalc_last = res;
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>\"]/g, (m)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+    processBtn.addEventListener('click', ()=>{
+      const raw = input.value || '';
+      const students = parseInput(raw);
+      const res = compute(students);
+      renderResults(res);
+    });
+
+    downloadCSVBtn.addEventListener('click', ()=>{
+      const res = window.__mindcalc_last; if(!res){ alert('Primero procesa los datos.'); return; }
+      const rows = [['Alumno','Notas','Promedio','Estado']];
+      res.data.forEach(d=> rows.push([d.name, d.grades.join('; '), Number.isFinite(d.average)?Math.round(d.average*100)/100:'', Number.isFinite(d.average)?(d.average>=res.threshold?'Aprobado':'Desaprobado'):'Sin notas']));
+      const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'mindcalc_notas.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    downloadReportBtn.addEventListener('click', ()=>{
+      const res = window.__mindcalc_last; if(!res){ alert('Primero procesa los datos.'); return; }
+      const txt = reportDiv.textContent || '';
+      const blob = new Blob([txt],{type:'text/plain;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'mindcalc_informe.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    downloadExcelBtn.addEventListener('click', ()=>{
+      const res = window.__mindcalc_last; if(!res){ alert('Primero procesa los datos.'); return; }
+      // Build worksheet data
+      const ws_data = [['Alumno','Notas','Promedio','Estado']];
+      res.data.forEach(d=>{
+        ws_data.push([d.name, d.grades.join('; '), Number.isFinite(d.average)?Math.round(d.average*100)/100:'', Number.isFinite(d.average)?(d.average>=res.threshold?'Aprobado':'Desaprobado'):'Sin notas']);
+      });
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      XLSX.utils.book_append_sheet(wb, ws, 'Notas');
+
+      // Add a second sheet for resumen
+      const resumen = [
+        ['MindCalc - Informe'],
+        ['Generado', new Date().toLocaleString()],
+        ['Alumnos procesados', res.data.length],
+        ['Nota mínima aprobatoria', res.threshold],
+        ['Promedio (medias)', Number.isFinite(res.overallAvgOfAverages)?Math.round(res.overallAvgOfAverages*100)/100:'' ],
+        ['Promedio (todas las notas)', Number.isFinite(res.overallAllGrades)?Math.round(res.overallAllGrades*100)/100:'']
+      ];
+      const ws2 = XLSX.utils.aoa_to_sheet(resumen);
+      XLSX.utils.book_append_sheet(wb, ws2, 'Informe');
+
+      XLSX.writeFile(wb, 'mindcalc_notas.xlsx');
+    });
+
+    // Helpful: process on drop
+    input.addEventListener('paste', ()=>{/* no-op */});
+
+    // Accessibility: process example on load
+    window.addEventListener('load', ()=>{
+      // no auto actions
+    });
+  </script>
+</body>
+</html>

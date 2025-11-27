@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindPlay — Transforma contenido en juegos</title>
+  <link rel="stylesheet" href="MindPlaystyle.css">
+</head>
+<body>
+  <main id="app">
+    <h1>🎮 MindPlay — Creador de juegos y actividades</h1>
+    <p class="muted">Pega el contenido del profesor y elige qué tipo de actividad querés generar.</p>
+
+    <label for="inputText">Contenido del profesor</label>
+    <textarea id="inputText" rows="8" placeholder="Pegá aquí el texto..."></textarea>
+
+    <div class="controls">
+      <select id="activityType">
+        <option value="trivia">Trivia / Quiz (multiple choice)</option>
+        <option value="memory">Memory (parejas)</option>
+        <option value="fill">Completar (fill-in-the-blanks)</option>
+        <option value="match">Relacionar (columnas)</option>
+        <option value="flash">Flashcards</option>
+      </select>
+      <button id="btnGenerate">Generar actividad</button>
+      <button id="btnClear" class="secondary">Limpiar</button>
+    </div>
+
+    <section id="gameArea" class="card hidden">
+      <h2 id="gameTitle">Actividad</h2>
+      <div id="gameContent"></div>
+      <div id="gameControls" class="controls hidden">
+        <button id="btnRestart">Reiniciar</button>
+      </div>
+    </section>
+
+    <footer>
+      <small>MindPlay offline — genera trivias, memory, completar y relacionar usando heurísticas. Exportá o copiá los resultados.</small>
+    </footer>
+  </main>
+
+  <script src="MindPlayapp.js"></script>
+</body>
+</html>

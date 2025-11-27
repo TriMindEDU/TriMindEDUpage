@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindTeach — Tutor Offline</title>
+  <link rel="stylesheet" href="MindTeachstyle.css">
+</head>
+<body>
+  <main id="app">
+    <h1>🧠 MindTeach — Tutor inteligente (Offline)</h1>
+    <p class="muted">Pega un texto o tema y elegí qué querés que haga el tutor: explicar, plan de estudio, flashcards, quiz.</p>
+
+    <label for="inputText">Contenido / Tema</label>
+    <textarea id="inputText" rows="8" placeholder="Pegá el texto o el nombre del tema (ej: fotosíntesis, derivadas)..."></textarea>
+
+    <div class="controls">
+      <select id="level">
+        <option value="basico">Nivel: Básico (niños / principiantes)</option>
+        <option value="intermedio" selected>Nivel: Intermedio</option>
+        <option value="avanzado">Nivel: Avanzado (detalle técnico)</option>
+      </select>
+
+      <button id="btnExplain">🗣️ Explicar</button>
+      <button id="btnSteps">🧭 Descomponer (pasos)</button>
+      <button id="btnPlan">📆 Plan de estudio</button>
+      <button id="btnFlash">🔖 Flashcards</button>
+      <button id="btnQuiz">🧪 Generar quiz</button>
+      <button id="btnClear" class="secondary">Limpiar</button>
+    </div>
+
+    <section id="results" class="card hidden">
+      <h2>Resultados</h2>
+
+      <div class="result-block"><h3>🧾 Resumen / Idea principal</h3><div id="mainIdea" class="result"></div></div>
+
+      <div class="result-block"><h3>📘 Explicación</h3><div id="explanation" class="result"></div></div>
+
+      <div class="result-block"><h3>🧭 Pasos / Descomposición</h3><div id="steps" class="result"></div></div>
+
+      <div class="result-block"><h3>📆 Plan de estudio (sugerido)</h3><div id="plan" class="result"></div></div>
+
+      <div class="result-block"><h3>🔖 Flashcards</h3><div id="flashcards" class="result"></div></div>
+
+      <div class="result-block"><h3>🧪 Quiz</h3><div id="quiz" class="result"></div></div>
+    </section>
+
+    <footer>
+      <small>Offline — Heurísticas inteligentes: ideal para clases, repaso y fichas rápidas. Si querés mejoras (export, audio, PDF) decime.</small>
+    </footer>
+  </main>
+
+  <script src="MindTeachapp.js"></script>
+</body>
+</html>

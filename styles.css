@@ -1,0 +1,303 @@
+
+/* Nuevo rediseño completo — TriMind EDU
+   - Archivo reemplaza /mnt/data/style.css
+   - No se tocó el contenido HTML ni los textos.
+   - Si querés ajustes (colores, tipografía, modo oscuro), decímelo. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+:root{
+  --bg-1: #0f172a;          /* fondo principal (azul muy oscuro) */
+  --bg-2: linear-gradient(135deg,#0f172a 0%, #12203a 40%, #1b2b4a 100%);
+  --accent: #6ee7b7;        /* verde agua */
+  --accent-2: #8ec5ff;      /* azul claro secundario */
+  --muted: #cbd5e1;
+  --card: rgba(255,255,255,0.04);
+  --glass: rgba(255,255,255,0.06);
+  --glass-strong: rgba(255,255,255,0.09);
+  --radius: 14px;
+  --max-width: 1100px;
+}
+
+/* Reset moderno */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: var(--bg-2);
+  color: var(--muted);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.45;
+}
+
+/* Contenedor central reusable */
+.container{
+  width: min(92%, var(--max-width));
+  margin: 0 auto;
+}
+
+/* HEADER — barra limpia y moderna */
+header{
+  position: sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  padding: 12px 0;
+}
+
+header .container{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.logo{
+  color: white;
+  font-weight:800;
+  letter-spacing:0.6px;
+  font-size:1.25rem;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+}
+
+/* Navegación minimalista */
+nav{
+  display:flex;
+  gap:18px;
+  align-items:center;
+}
+
+nav a{
+  color:var(--muted);
+  text-decoration:none;
+  font-weight:600;
+  padding:8px 12px;
+  border-radius:10px;
+  transition: all .22s ease;
+  opacity:0.95;
+}
+
+nav a:hover{
+  color: #041222;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(30,60,120,0.18);
+}
+
+/* HERO — centro visual fuerte */
+#hero{
+  min-height:68vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:64px 0;
+  position:relative;
+  overflow:hidden;
+}
+
+#hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: radial-gradient(600px 300px at 10% 20%, rgba(110,231,183,0.06), transparent 10%),
+              radial-gradient(500px 250px at 90% 80%, rgba(142,197,255,0.05), transparent 12%);
+  pointer-events:none;
+}
+
+.hero-content{
+  z-index:2;
+  text-align:center;
+  padding:48px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border-radius:20px;
+  box-shadow: 0 20px 60px rgba(3,10,25,0.6);
+  border: 1px solid rgba(255,255,255,0.035);
+  width: min(920px, 96%);
+}
+
+/* Titular llamativo */
+#hero h1{
+  color: #fff;
+  font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+  line-height:1.05;
+  letter-spacing:-0.02em;
+  margin-bottom:12px;
+  font-weight:800;
+}
+
+#hero p{
+  color:var(--muted);
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  margin-bottom:20px;
+}
+
+#hero button{
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  color: #042033;
+  font-weight:700;
+  padding:12px 22px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  box-shadow: 0 10px 30px rgba(14,42,76,0.35);
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+
+#hero button:hover{ transform: translateY(-4px); opacity:0.98; box-shadow: 0 18px 40px rgba(14,42,76,0.42) }
+
+
+/* SECCIÓN CHATBOTS: tarjetas modernas en grid */
+#chatbots{
+  padding:64px 0 48px 0;
+  position:relative;
+  background: transparent;
+}
+
+#chatbots .cards{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:28px;
+  width: min(var(--max-width), 1100px);
+  margin: 20px auto 0 auto;
+  align-items:start;
+}
+
+/* Tarjeta estilo "glass" */
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius: var(--radius);
+  padding:20px;
+  min-height:360px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s ease, border-color .28s ease;
+  position:relative;
+  overflow:visible;
+}
+
+.card:hover{
+  transform: translateY(-12px) scale(1.02);
+  box-shadow: 0 30px 70px rgba(8,20,40,0.6);
+  border-color: rgba(142,197,255,0.12);
+}
+
+/* Imagen redondeada y con foco */
+.img-container{
+  width: 160px;
+  height: 160px;
+  border-radius: 999px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:6px;
+  margin-bottom:18px;
+  background: linear-gradient(135deg, rgba(110,231,183,0.08), rgba(142,197,255,0.05));
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: inset 0 6px 18px rgba(2,8,20,0.35);
+}
+
+/* Asegurar que la imagen se centre y mantenga proporción */
+.img-container img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transform-origin:center;
+  transition: transform .35s ease;
+}
+
+.card:hover .img-container img{ transform: scale(1.06) rotate(-1deg) }
+
+.card h3{
+  color:#fff;
+  font-size:1.25rem;
+  margin:8px 0 6px 0;
+  font-weight:700;
+}
+
+.card p{
+  color:var(--muted);
+  padding: 0 8px;
+  margin-bottom:18px;
+  flex:1;
+  font-size:0.98rem;
+}
+
+/* Botón +Info */
+.card a{ text-decoration:none; width:100%; display:flex; justify-content:center; }
+.card button{
+  width: 56%;
+  padding:10px 14px;
+  border-radius:999px;
+  border:none;
+  font-weight:700;
+  cursor:pointer;
+  background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  color: var(--accent-2);
+  transition: all .18s ease;
+  box-shadow: 0 8px 30px rgba(8,20,40,0.45);
+}
+
+.card button:hover{
+  transform: translateY(-4px);
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  color:#042033;
+  box-shadow: 0 18px 40px rgba(10,30,60,0.5);
+}
+
+/* CONTACTO */
+#contacto{
+  padding:56px 0 80px 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:var(--muted);
+}
+
+#contacto h2{
+  color:#fff;
+  font-size:1.6rem;
+  margin-bottom:8px;
+}
+
+#contacto .email{
+  color:var(--accent-2);
+  font-weight:700;
+  margin-top:8px;
+}
+
+/* FOOTER */
+footer{
+  padding:20px 0;
+  text-align:center;
+  color:rgba(255,255,255,0.6);
+  border-top:1px solid rgba(255,255,255,0.03);
+  background: linear-gradient(180deg, rgba(0,0,0,0.03), transparent);
+}
+
+/* Pequeños detalles responsivos */
+@media (max-width:1000px){
+  #chatbots .cards{ grid-template-columns: repeat(2, 1fr); width:92%; gap:18px }
+  .card{ min-height:320px }
+}
+
+@media (max-width:700px){
+  header .container{ flex-direction:column; gap:10px; align-items:flex-start }
+  nav{ flex-wrap:wrap; gap:8px }
+  #hero{ padding:40px 0 }
+  #hero .hero-content{ padding:28px }
+  #chatbots .cards{ grid-template-columns: 1fr; width:92% }
+  .img-container{ width:130px; height:130px }
+  .card button{ width:70% }
+}
